@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Profile Management System</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--light:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:700}.tag{font-size:12px;color:#cbd5e1;margin-top:4px}
+header button{background:#fff;color:var(--navy);border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+.container{max-width:1200px;margin:24px auto;padding:0 18px}
+.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;margin:0 0 6px}.sub{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:28px;margin-top:8px;color:var(--navy)}
+.grid{display:grid;grid-template-columns: minmax(280px, .85fr) minmax(420px,1.6fr);gap:16px;align-items:start}
+.panel h2{font-size:18px;margin:0 0 15px}
+label{display:block;font-size:12px;font-weight:700;color:#475569;margin:11px 0 5px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:14px Arial;background:white}
+textarea{resize:vertical;min-height:60px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+button{cursor:pointer}.primary,.secondary,.danger{border:0;border-radius:8px;padding:10px 14px;font-weight:700}
+.primary{background:var(--blue);color:white}.secondary{background:#e8eef9;color:var(--navy)}.danger{background:#fee2e2;color:var(--red)}
+.searchrow{display:flex;gap:8px;margin-bottom:12px}.searchrow input{flex:1}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:#64748b;background:#f8fafc;font-size:12px}
+.pill{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.rowbtn{border:0;background:transparent;color:#2563eb;font-weight:700;margin-right:8px;padding:4px}.rowbtn.del{color:#b91c1c}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
+.toast{position:fixed;right:18px;bottom:18px;background:#14213d;color:#fff;padding:12px 16px;border-radius:9px;display:none;box-shadow:0 8px 24px #0002}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">Student Profile Management System</div><div class="tag">Academic project prototype · VVIT University</div></div>
+ <button onclick="loadSamples()">Load Sample Data</button>
+</header>
+<main class="container">
+ <div class="welcome"><div><h1>Dashboard</h1><div class="sub">Manage student personal and academic profile information.</div></div><div class="sub" id="today"></div></div>
+ <section class="stats">
+  <div class="stat"><span>Total Students</span><strong id="totalCount">0</strong></div>
+  <div class="stat"><span>Departments</span><strong id="deptCount">0</strong></div>
+  <div class="stat"><span>Academic Years</span><strong id="yearCount">0</strong></div>
+ </section>
+ <section class="grid">
+  <div class="panel">
+   <h2 id="formTitle">Add Student Profile</h2>
+   <form id="studentForm">
+    <input type="hidden" id="editId">
+    <div class="formgrid">
+     <div><label for="roll">Roll Number *</label><input id="roll" required placeholder="e.g. 2025DCSBT10001"></div>
+     <div><label for="name">Full Name *</label><input id="name" required placeholder="Student full name"></div>
+     <div><label for="email">Email</label><input id="email" type="email" placeholder="student@example.com"></div>
+     <div><label for="phone">Phone</label><input id="phone" type="tel" placeholder="Contact number"></div>
+     <div><label for="department">Department *</label><select id="department" required><option value="">Select department</option><option>CSE</option><option>ECE</option><option>EEE</option><option>Mechanical</option><option>IT</option><option>Civil</option><option>Other</option></select></div>
+     <div><label for="year">Academic Year *</label><select id="year" required><option value="">Select year</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></div>
+     <div><label for="section">Section</label><input id="section" placeholder="e.g. A"></div>
+     <div><label for="cgpa">CGPA (0–10)</label><input id="cgpa" type="number" min="0" max="10" step="0.01" placeholder="e.g. 8.5"></div>
+    </div>
+    <label for="address">Address</label><textarea id="address" placeholder="Student contact address"></textarea>
+    <div class="actions"><button class="primary" type="submit" id="saveBtn">Save Profile</button><button class="secondary" type="button" onclick="resetForm()">Clear</button></div>
+   </form>
+   <p class="note">* Required fields. This demonstration stores records in this browser only. Use fictional sample data, not real confidential student information.</p>
+  </div>
+  <div class="panel">
+   <h2>Student Directory</h2>
+   <div class="searchrow"><input id="search" placeholder="Search by name or roll number..." oninput="render()"><button class="secondary" onclick="document.getElementById('search').value='';render()">Clear</button></div>
+   <div class="tablewrap"><table><thead><tr><th>Student</th><th>Roll Number</th><th>Department</th><th>Year / Section</th><th>CGPA</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+   <div id="empty" class="empty">No student records yet. Add a profile or load sample data.</div>
+  </div>
+ </section>
+</main>
+<footer>Student Profile Management System · Frontend demonstration</footer>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='spms_demo_records_v1';
+let students=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+function save(){localStorage.setItem(KEY,JSON.stringify(students));render()}
+function notify(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function resetForm(){$('studentForm').reset();$('editId').value='';$('formTitle').textContent='Add Student Profile';$('saveBtn').textContent='Save Profile'}
+$('studentForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const record={id:$('editId').value||String(Date.now()),roll:$('roll').value.trim(),name:$('name').value.trim(),email:$('email').value.trim(),phone:$('phone').value.trim(),department:$('department').value,year:$('year').value,section:$('section').value.trim(),cgpa:$('cgpa').value,address:$('address').value.trim()};
+ if(!record.roll||!record.name||!record.department||!record.year){notify('Please complete all required fields.');return}
+ if(record.cgpa!==''&&(Number(record.cgpa)<0||Number(record.cgpa)>10||!Number.isFinite(Number(record.cgpa)))){notify('CGPA must be between 0 and 10.');return}
+ const duplicate=students.some(s=>s.roll.toLowerCase()===record.roll.toLowerCase()&&s.id!==record.id);
+ if(duplicate){notify('This roll number already exists.');return}
+ const idx=students.findIndex(s=>s.id===record.id);
+ if(idx>=0){students[idx]=record;notify('Student profile updated.')}else{students.push(record);notify('Student profile added.')}
+ save();resetForm();
+});
+function editStudent(id){
+ const s=students.find(x=>x.id===id);if(!s)return;
+ $('editId').value=s.id;
+ for(const [field,key] of [['roll','roll'],['name','name'],['email','email'],['phone','phone'],['department','department'],['year','year'],['section','section'],['cgpa','cgpa'],['address','address']])$(field).value=s[key]||'';
+ $('formTitle').textContent='Edit Student Profile';$('saveBtn').textContent='Update Profile';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteStudent(id){
+ const s=students.find(x=>x.id===id);if(!s)return;
+ if(confirm('Delete the profile for '+s.name+'?')){students=students.filter(x=>x.id!==id);save();notify('Student profile deleted.');}
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ const filtered=students.filter(s=>s.name.toLowerCase().includes(q)||s.roll.toLowerCase().includes(q));
+ $('studentRows').innerHTML=filtered.map(s=>`<tr><td><strong>${escapeHtml(s.name)}</strong><br><span class="sub">${escapeHtml(s.email||'')}</span></td><td>${escapeHtml(s.roll)}</td><td><span class="pill">${escapeHtml(s.department)}</span></td><td>${escapeHtml(s.year)} ${s.section?'/ '+escapeHtml(s.section):''}</td><td>${s.cgpa===''?'—':escapeHtml(s.cgpa)}</td><td><button class="rowbtn" onclick="editStudent('${s.id}')">Edit</button><button class="rowbtn del" onclick="deleteStudent('${s.id}')">Delete</button></td></tr>`).join('');
+ $('empty').style.display=filtered.length?'none':'block';
+ $('totalCount').textContent=students.length;
+ $('deptCount').textContent=new Set(students.map(s=>s.department)).size;
+ $('yearCount').textContent=new Set(students.map(s=>s.year)).size;
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadSamples(){
+ const samples=[
+ {id:'sample1',roll:'2025DCSBT10001',name:'Ananya Rao',email:'ananya.demo@example.com',phone:'9000000001',department:'CSE',year:'2nd Year',section:'A',cgpa:'8.7',address:'Demo address'},
+ {id:'sample2',roll:'2025DCSBT10002',name:'Rahul Kumar',email:'rahul.demo@example.com',phone:'9000000002',department:'ECE',year:'2nd Year',section:'B',cgpa:'8.1',address:'Demo address'},
+ {id:'sample3',roll:'2025DCSBT10003',name:'Meera Sharma',email:'meera.demo@example.com',phone:'9000000003',department:'CSE',year:'3rd Year',section:'A',cgpa:'9.0',address:'Demo address'}
+ ];
+ for(const s of samples)if(!students.some(x=>x.roll===s.roll))students.push(s);
+ save();notify('Sample records loaded.');
+}
+render();
+</script>
+</body>
+</html>
